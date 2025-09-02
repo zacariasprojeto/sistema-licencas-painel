@@ -1,0 +1,74 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ========= Estilos customizados ========= */
+
+/* Cartões do dashboard */
+.card {
+  @apply p-4 rounded-2xl shadow-lg text-center text-lg font-bold;
+}
+
+/* Botões padrões */
+.btn {
+  @apply px-3 py-2 rounded-lg text-sm font-semibold shadow-md transition-all duration-300 ease-in-out;
+}
+.btn-green {
+  @apply bg-green-600 text-white hover:bg-green-700;
+}
+.btn-red {
+  @apply bg-red-600 text-white hover:bg-red-700;
+}
+.btn-orange {
+  @apply bg-orange-500 text-white hover:bg-orange-600;
+}
+.btn-purple {
+  @apply bg-purple-600 text-white hover:bg-purple-700;
+}
+
+/* Navegação lateral */
+.nav-btn {
+  @apply flex items-center gap-2 px-2 py-2 rounded-lg transition hover:bg-slate-700 text-sm font-medium;
+}
+
+/* Inputs */
+.input-dark {
+  @apply border rounded-lg px-3 py-2 text-sm;
+}
+.dark .input-dark {
+  background-color: #1e293b; /* slate-800 */
+  color: #f1f5f9; /* slate-100 */
+  border-color: #334155; /* slate-700 */
+}
+
+/* Tabelas */
+.table-modern {
+  @apply w-full border-collapse text-sm;
+}
+.table-modern th {
+  @apply text-left p-2 bg-slate-200 dark:bg-slate-800 font-bold;
+}
+.table-modern td {
+  @apply p-2 border-b border-slate-300 dark:border-slate-700;
+}
+
+/* Containers com efeito vidro */
+.glass {
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(12px);
+}
+.dark .glass {
+  background: rgba(30, 41, 59, 0.7);
+}
+
+/* Animações hover */
+.btn:hover {
+  transform: translateY(-1px) scale(1.02);
+}
+
+/* Layout geral */
+body, html, #root {
+  height: 100%;
+  width: 100%;
+  margin: 0;
+}
