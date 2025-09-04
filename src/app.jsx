@@ -40,23 +40,13 @@ const LicenseManagementSystem = () => {
   const [notificationMessage, setNotificationMessage] = useState("");
   
   // Dados do sistema (em memória, sem localStorage)
-  const [clientes, setClientes] = useState([
-    { id: 1, nome: "Fazenda São João", area: "100", semente: "Soja RR2", valor: 5000, telefone: "(11) 98765-4321" },
-    { id: 2, nome: "Agropecuária Silva", area: "150", semente: "Milho BT", valor: 3500, telefone: "(19) 99876-5432" },
-    { id: 3, nome: "Sítio Boa Vista", area: "80", semente: "Algodão RR", valor: 2000, telefone: "(15) 97654-3210" }
-  ]);
-  
-  const [licencas, setLicencas] = useState([
-    { id: 1, cliente: "Fazenda São João", licenca: "12345678", semente: "Soja RR2", dataHora: "2024-01-15 14:30", valor: 5000, pago: true, imagemSemente: null },
-    { id: 2, cliente: "Agropecuária Silva", licenca: "87654321", semente: "Milho BT", dataHora: "2024-02-20 10:15", valor: 3500, pago: false, imagemSemente: null },
-    { id: 3, cliente: "Sítio Boa Vista", licenca: "11223344", semente: "Algodão RR", dataHora: "2024-03-10 16:45", valor: 2000, pago: true, imagemSemente: null },
-    { id: 4, cliente: "Fazenda São João", licenca: "99887766", semente: "Milho BT", dataHora: "2024-04-05 09:00", valor: 5000, pago: false, imagemSemente: null }
-  ]);
-  
-  const [usuarios, setUsuarios] = useState([
-    { id: 1, nome: "admin", senha: "1234", role: "Administrador" },
-    { id: 2, nome: "usuario", senha: "senha123", role: "Operador" }
-  ]);
+  // Começa sem clientes cadastrados
+const [clientes, setClientes] = useState([]);
+
+  // Começa sem licenças cadastradas
+const [licencas, setLicencas] = useState([]);
+ 
+  const [usuarios, setUsuarios] = useState([]);
 
   // Refs para impressão
   const printRef = useRef();
@@ -155,18 +145,20 @@ const LicenseManagementSystem = () => {
     ventanaImpresa.close();
   };
 
-  // Componente de Login
+    // Componente de Login
   const LoginScreen = () => {
     const [form, setForm] = useState({ nome: "", senha: "" });
     const [error, setError] = useState("");
+    const [mostrarSenha, setMostrarSenha] = useState(false);
 
     const handleLogin = (e) => {
       e.preventDefault();
-      const user = usuarios.find(
-        (u) => u.nome === form.nome && u.senha === form.senha
-      );
-      if (user) {
-        setSession(user);
+      // Admin fixo no sistema
+      const adminUser = "zaca";
+      const adminPass = "pix281500";
+
+      if (form.nome === adminUser && form.senha === adminPass) {
+        setSession({ nome: adminUser, role: "Administrador" });
         showToast("Login realizado com sucesso!");
       } else {
         setError("Usuário ou senha inválidos!");
@@ -188,7 +180,7 @@ const LicenseManagementSystem = () => {
             </p>
           </div>
           
-          <div className="space-y-4">
+          <form onSubmit={handleLogin} className="space-y-4">
             <div>
               <label className="block text-sm font-medium mb-2">Usuário</label>
               <input
@@ -206,17 +198,26 @@ const LicenseManagementSystem = () => {
             
             <div>
               <label className="block text-sm font-medium mb-2">Senha</label>
-              <input
-                type="password"
-                placeholder="Digite sua senha"
-                className={`w-full px-4 py-3 rounded-lg border ${
-                  theme === 'dark' 
-                    ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
-                    : 'bg-gray-50 border-gray-300 text-gray-900'
-                } focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
-                value={form.senha}
-                onChange={(e) => setForm({ ...form, senha: e.target.value })}
-              />
+              <div className="flex items-center gap-2">
+                <input
+                  type={mostrarSenha ? "text" : "password"}
+                  placeholder="Digite sua senha"
+                  className={`flex-1 px-4 py-3 rounded-lg border ${
+                    theme === 'dark' 
+                      ? 'bg-gray-700 border-gray-600 text-white placeholder-gray-400' 
+                      : 'bg-gray-50 border-gray-300 text-gray-900'
+                  } focus:outline-none focus:ring-2 focus:ring-blue-500 transition-all`}
+                  value={form.senha}
+                  onChange={(e) => setForm({ ...form, senha: e.target.value })}
+                />
+                <button
+                  type="button"
+                  onClick={() => setMostrarSenha(!mostrarSenha)}
+                  className="px-3 py-2 text-sm bg-gray-200 dark:bg-gray-700 rounded-lg"
+                >
+                  {mostrarSenha ? "🙈" : "👁️"}
+                </button>
+              </div>
             </div>
 
             {error && (
@@ -227,21 +228,17 @@ const LicenseManagementSystem = () => {
             )}
 
             <button
-              onClick={handleLogin}
+              type="submit"
               className="w-full py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white rounded-lg font-semibold hover:from-blue-600 hover:to-indigo-700 transform hover:scale-[1.02] transition-all duration-200 shadow-lg"
             >
               Entrar no Sistema
             </button>
-
-            <div className={`text-center text-sm ${theme === 'dark' ? 'text-gray-400' : 'text-gray-500'}`}>
-              <p>Usuário demo: <span className="font-mono bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">admin</span></p>
-              <p>Senha: <span className="font-mono bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded">1234</span></p>
-            </div>
-          </div>
+          </form>
         </div>
       </div>
     );
   };
+
 
   // Dashboard com relatório por cliente
   const Dashboard = () => {
@@ -340,13 +337,11 @@ const LicenseManagementSystem = () => {
               <thead>
                 <tr className={`border-b ${theme === 'dark' ? 'border-gray-700' : 'border-gray-200'}`}>
                   <th className="text-left py-3 px-4">Cliente</th>
-                  <th className="text-left py-3 px-4">Área (ha)</th>
+                  <th className="text-left py-3 px-4">Area</th>
                   <th className="text-left py-3 px-4">Semente</th>
-                  <th className="text-center py-3 px-4">Total Licenças</th>
+                  <th className="text-center py-3 px-4">Licenças</th>
                   <th className="text-center py-3 px-4">Pagas</th>
                   <th className="text-center py-3 px-4">Pendentes</th>
-                  <th className="text-right py-3 px-4">Valor Pago</th>
-                  <th className="text-right py-3 px-4">Valor Pendente</th>
                   <th className="text-right py-3 px-4">Total</th>
                 </tr>
               </thead>
